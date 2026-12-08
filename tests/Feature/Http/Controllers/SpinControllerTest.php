@@ -2,19 +2,20 @@
 
 use App\Models\Entry;
 use App\Models\Spin;
+use App\Support\QrCode;
 
 beforeEach(function () {
     $this->travelTo('2026-12-10 19:00:00');
     config(['kiosk.wheel.slices' => [['label' => 'Free dessert', 'wins' => true, 'chance' => 1, 'stock' => null]]]);
 });
 
-it('lists the Christmas draw prizes while the draw is open', function () {
-    config(['kiosk.prizes' => [1 => 'Royal Family Dinner for 4 Persons', 2 => '15% Discount on Next Bill', 3 => '15% Discount on Next Bill']]);
+it('lists the Christmas draw prizes by place while the draw is open', function () {
+    config(['kiosk.prizes' => [1 => 'Royal Family Dinner for 4 Persons', 2 => 'Special Dinner for 2 Persons', 3 => '15% Discount on Next Bill', 4 => '15% Discount on Next Bill', 5 => '15% Discount on Next Bill']]);
 
     $this->get('/wheel')
         ->assertOk()
-        ->assertSeeInOrder(['Spin &amp; Win', 'Our Christmas draw prizes', 'Royal Family Dinner for 4 Persons', '2 × 15% Discount on Next Bill', 'Every spin enters your bill in the draw.', 'Tap to spin'], false)
-        ->assertDontSee('Free dessert</li>', false);
+        ->assertSeeInOrder(['Spin &amp; Win', 'Our Christmas draw prizes', '>1st place<', 'Royal Family Dinner for 4 Persons', '>2nd place<', 'Special Dinner for 2 Persons', '>3rd to 5th place<', '15% Discount on Next Bill', 'Every spin enters your bill in the draw.', 'Tap to spin'], false)
+        ->assertDontSee('>Free dessert<', false);
 });
 
 it('lists only the wheel prizes guests can still win once the draw has closed', function () {
@@ -27,9 +28,26 @@ it('lists only the wheel prizes guests can still win once the draw has closed', 
 
     $this->get('/wheel')
         ->assertOk()
-        ->assertSeeInOrder(['Spin &amp; Win', 'Free dessert', 'Not every spin wins.', 'Tap to spin'], false)
+        ->assertSeeInOrder(['Spin &amp; Win', '>Free dessert<', 'Not every spin wins.', 'Tap to spin'], false)
         ->assertDontSee('Dinner for 2')
-        ->assertDontSee('So close!</li>', false);
+        ->assertDontSee('1st place')
+        ->assertDontSee('>So close!<', false);
+});
+
+it('tells guests how to claim a draw prize only while the draw is open', function () {
+    config([
+        'kiosk.review_url' => 'https://example.com/review',
+        'kiosk.social_urls' => ['Instagram' => 'https://example.com/instagram', 'TikTok' => 'https://example.com/tiktok', 'Facebook' => 'https://example.com/facebook'],
+    ]);
+
+    $this->get('/wheel')
+        ->assertOk()
+        ->assertSeeInOrder(['You are in our Christmas draw!', 'you must like or follow at least one of our pages', QrCode::svg('https://example.com/instagram'), 'Instagram', QrCode::svg('https://example.com/tiktok'), 'TikTok', QrCode::svg('https://example.com/facebook'), 'Facebook', QrCode::svg('https://example.com/review'), 'Reviews are optional and do not affect the draw.'], false)
+        ->assertDontSee('Link not set');
+
+    $this->travelTo('2026-12-26 19:00:00');
+
+    $this->get('/wheel')->assertOk()->assertDontSee('You are in our Christmas draw!')->assertDontSee('data-go="follow"', false);
 });
 
 it('shows that the wheel is closed', function () {

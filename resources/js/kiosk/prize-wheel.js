@@ -19,8 +19,11 @@ const NO_PRIZE_COLOR = { fill: '#18225a', ink: '#fdf6e3' };
  *
  * Only the disc turns, as a picture the browser can rotate cheaply, so it stays
  * smooth on modest kiosk hardware.
+ *
+ * @param {HTMLElement} container
+ * @param {() => void} onPeg called each time a peg passes the pointer
  */
-export function createPrizeWheel(container) {
+export function createPrizeWheel(container, onPeg) {
     const disc = container.querySelector('[data-disc]');
     const pointer = container.querySelector('[data-pointer]');
     const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -33,13 +36,20 @@ export function createPrizeWheel(container) {
     let lastFrame = 0;
     let stopping = null;
 
+    const pegsPassed = () => Math.floor(degrees / sliceDegrees + 0.5);
+
     const turnTo = (newDegrees) => {
+        const pegsBefore = pegsPassed();
         degrees = newDegrees;
         disc.style.transform = `rotate(${degrees}deg)`;
 
         // Each peg pushes the pointer aside, then lets it fall back.
         const sincePeg = (((degrees + sliceDegrees / 2) % sliceDegrees) + sliceDegrees) % sliceDegrees / sliceDegrees;
         pointer.style.transform = `rotate(${sliceDegrees < 360 ? -18 * Math.max(0, 1 - sincePeg * 5) : 0}deg)`;
+
+        if (!isStill && sliceDegrees < 360 && pegsPassed() !== pegsBefore) {
+            onPeg();
+        }
     };
 
     const loop = (time) => {

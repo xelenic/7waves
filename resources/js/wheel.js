@@ -1,19 +1,32 @@
 import { createDetailsForm } from './kiosk/details';
 import { createPrizeWheel } from './kiosk/prize-wheel';
 import { createScreens } from './kiosk/screens';
+import { createWheelSounds } from './kiosk/wheel-sounds';
 
 const kiosk = document.getElementById('kiosk');
 const container = document.getElementById('wheel');
 const video = document.getElementById('welcome-video');
+const hasFollowScreen = kiosk.querySelector('[data-screen="follow"]') !== null;
+const SHOW_RESULT_MS = 8000;
 const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const sounds = createWheelSounds();
+
 /** The closed wheel only waits for the next refresh. */
-const wheel = container && createPrizeWheel(container);
+const wheel = container && createPrizeWheel(container, () => {
+    // The wheel is out of sight while the guest types, so keep it quiet too.
+    if (kiosk.dataset.current !== 'details') {
+        sounds.tick();
+    }
+});
 
 /** Whether someone has played since the wheel was last loaded. */
 let hasPlayed = false;
 
-const screens = createScreens(kiosk, { spin: 60, details: 60, stop: 60, done: 60 }, (screen) => {
+const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+/** Scanning QR codes takes longer, so that screen waits longer. */
+const screens = createScreens(kiosk, { spin: 60, details: 60, stop: 60, done: 60, follow: 120 }, (screen) => {
     playVideo(screen === 'welcome');
 
     if (screen === 'welcome') {
@@ -26,6 +39,9 @@ const screens = createScreens(kiosk, { spin: 60, details: 60, stop: 60, done: 60
         }
     } else if (screen === 'details') {
         details.focus();
+    } else if (screen === 'done' && hasFollowScreen) {
+        // Move on by itself, so guests see what they need to do even if they do not tap.
+        goAfter(wait(SHOW_RESULT_MS), 'follow');
     }
 });
 
@@ -53,15 +69,16 @@ function playVideo(isPlaying) {
 
 async function spin() {
     if (kiosk.dataset.current === 'welcome') {
+        sounds.start();
         screens.go('spin');
         await goAfter(wheel.spin(), 'details');
     }
 }
 
-/** Move on once the wheel is ready, unless the kiosk has started again by then. */
-async function goAfter(wheelIsReady, screen, prepare = () => {}) {
+/** Move on once the current screen is ready, unless the kiosk has already left it. */
+async function goAfter(isReady, screen, prepare = () => {}) {
     const currentVisit = screens.visit;
-    await wheelIsReady;
+    await isReady;
 
     if (currentVisit === screens.visit) {
         prepare();
@@ -77,8 +94,17 @@ function showResult({ slices, landed, bill_number: billNumber }) {
     document.getElementById('result-claim').hidden = !wins;
     document.getElementById('result-bill').textContent = billNumber;
 
+    if (hasFollowScreen) {
+        document.getElementById('follow-claim').hidden = !wins;
+        document.getElementById('follow-prize').textContent = label;
+        document.getElementById('follow-bill').textContent = billNumber;
+    }
+
     if (wins) {
         wheel.celebrate();
+        sounds.win();
+    } else {
+        sounds.noPrize();
     }
 }
 

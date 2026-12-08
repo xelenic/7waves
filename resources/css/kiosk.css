@@ -242,8 +242,21 @@ html.phone {
     );
 }
 
+/* The draw prizes are taller, so the title above them needs a darker video behind it. */
+#kiosk:has(.awards) .welcome-video::after {
+    background: linear-gradient(
+        rgb(10 16 48 / 0.9),
+        rgb(10 16 48 / 0.65) 18%,
+        rgb(10 16 48 / 0.1) 26%,
+        rgb(10 16 48 / 0.1) 29%,
+        rgb(10 16 48 / 0.78) 38%,
+        rgb(10 16 48 / 0.8) 60%,
+        rgb(10 16 48 / 0.95)
+    );
+}
+
 #kiosk:not([data-current='welcome']) .welcome-video,
-:is([data-current='welcome'], [data-current='details']) .wheel {
+:is([data-current='welcome'], [data-current='details'], [data-current='follow']) .wheel {
     opacity: 0;
 }
 
@@ -277,6 +290,179 @@ html.phone {
         color: var(--color-cream);
         transform: none;
         box-shadow: inset 0 0 0 0.125rem rgb(233 199 123 / 0.6);
+    }
+}
+
+/* Christmas draw prizes: a numbered bauble for every place. */
+.awards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    width: 100%;
+    --bauble: 7rem;
+    --label: 2.1rem;
+}
+
+:is(.award, .bauble) {
+    --light: #ffb3ab;
+    --metal: #c4283a;
+    --dark: #5e0a16;
+    --ink: #fff;
+}
+
+:is(.award, .bauble)[data-place='1'] {
+    --light: #fff6d2;
+    --metal: #f0be4b;
+    --dark: #8a5710;
+    --ink: #3d2503;
+}
+
+:is(.award, .bauble)[data-place='2'] {
+    --light: #fff;
+    --metal: #b9c3d3;
+    --dark: #566176;
+    --ink: #1c2536;
+}
+
+:is(.award, .bauble)[data-place='3'] {
+    --light: #ffdfc2;
+    --metal: #d98a52;
+    --dark: #6f3512;
+    --ink: #351503;
+}
+
+.award {
+    position: relative;
+    display: flex;
+    flex: 1 1 40%;
+    align-items: center;
+    gap: 1.4rem;
+    overflow: hidden;
+    border-radius: 1.75rem;
+    padding: 1.5rem 1.4rem 1rem;
+    text-align: left;
+    background: linear-gradient(115deg, color-mix(in srgb, var(--metal) 38%, transparent), transparent 65%), rgb(10 16 48 / 0.82);
+    box-shadow: inset 0 0 0 0.15rem var(--metal);
+    animation:
+        prize-in 600ms cubic-bezier(0.3, 1.5, 0.6, 1) calc(400ms + var(--index) * 250ms) backwards,
+        award-light calc(max(var(--prizes), 4) * 1400ms) ease-in-out calc(2400ms + var(--index) * 1400ms) infinite;
+}
+
+.award[data-place='1'] {
+    --bauble: 11.5rem;
+    --label: 3.7rem;
+    flex-basis: 100%;
+    gap: 2.4rem;
+    padding: 1.9rem 2.4rem 1.2rem;
+    box-shadow: inset 0 0 0 0.25rem var(--metal), 0 0 4rem -0.5rem rgb(240 190 75 / 0.6);
+}
+
+.award.award-shared {
+    --bauble: 4.3rem;
+    --label: 2.1rem;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+}
+
+.awards-compact .award {
+    --bauble: 4.3rem;
+    --label: 1.5rem;
+    gap: 1.2rem;
+    padding: 1rem 1.2rem 0.5rem;
+}
+
+/* A band of light crosses each card as its turn comes. */
+.award::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.45) 50%, transparent 60%);
+    transform: translateX(-100%);
+    animation: award-shine calc(max(var(--prizes), 4) * 1400ms) ease-in-out calc(2400ms + var(--index) * 1400ms) infinite;
+}
+
+.award-text {
+    display: grid;
+    flex: 1 1 12rem;
+    gap: 0.2rem;
+}
+
+.award-place {
+    font-size: calc(var(--label) * 0.9);
+    line-height: 1.15;
+    font-weight: 700;
+    color: color-mix(in srgb, var(--metal), var(--light) 75%);
+}
+
+.award-label {
+    font-size: var(--label);
+    line-height: 1.15;
+    font-weight: 700;
+    text-wrap: balance;
+}
+
+.bauble {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--bauble);
+    height: var(--bauble);
+    border-radius: 50%;
+    color: var(--ink);
+    font-size: calc(var(--bauble) * 0.58);
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    background:
+        radial-gradient(circle at 30% 22%, rgb(255 255 255 / 0.95), transparent 17%),
+        radial-gradient(circle at 38% 30%, var(--light), var(--metal) 48%, var(--dark) 105%);
+    box-shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 0.45);
+    transform-origin: 50% -10%;
+    animation: bauble 3.2s ease-in-out infinite alternate;
+}
+
+.bauble:nth-child(even) {
+    animation-delay: -1.6s;
+}
+
+.bauble::before {
+    content: '';
+    position: absolute;
+    bottom: 97%;
+    left: 50%;
+    width: 24%;
+    height: 11%;
+    border-radius: 25% 25% 0 0;
+    background: linear-gradient(90deg, #8a5710, #ffe9a8 45%, #a86f1c);
+    transform: translateX(-50%);
+}
+
+@keyframes award-light {
+    4%,
+    14% {
+        transform: scale(1.03);
+    }
+
+    20% {
+        transform: none;
+    }
+}
+
+@keyframes award-shine {
+    18%,
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+@keyframes bauble {
+    from {
+        transform: rotate(-5deg);
+    }
+
+    to {
+        transform: rotate(5deg);
     }
 }
 
@@ -321,6 +507,9 @@ html.phone {
 @media (prefers-reduced-motion: reduce) {
     .screen,
     .prize,
+    .award,
+    .award::after,
+    .bauble,
     .bulb,
     .countdown {
         animation: none;

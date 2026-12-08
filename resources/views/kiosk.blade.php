@@ -2,7 +2,6 @@
     $topPrize = config('kiosk.prizes')[1];
     $winnerCount = count(config('kiosk.prizes'));
     $minimumBill = 'LKR '.number_format(config('kiosk.minimum_bill'));
-    $showMissingLinks = ! app()->isProduction();
 @endphp
 
 <x-layouts.kiosk title="Seven Waves Christmas">
@@ -77,41 +76,12 @@
         <section class="screen justify-between gap-10" data-screen="follow" hidden>
             <img src="{{ asset('images/logo.png') }}" alt="" class="h-56">
 
-            <div class="flex w-full flex-col gap-10">
+            <x-kiosk.links>
                 <div class="flex flex-col gap-4 text-center">
                     <h2 class="font-display text-6xl">Follow Seven Waves</h2>
                     <p class="text-3xl text-cream/80">Winners must follow at least one page to claim a prize.</p>
                 </div>
-                <div class="flex justify-center gap-8">
-                    @foreach ($socialQrs as $network => $qr)
-                        @if ($qr || $showMissingLinks)
-                            <div class="flex w-[17.5rem] flex-col items-center gap-5">
-                                @if ($qr)
-                                    <div class="qr w-full">{!! $qr !!}</div>
-                                @else
-                                    <div class="grid aspect-square w-full place-items-center rounded-3xl border-4 border-dashed border-cream/40 text-2xl text-cream/70">Link not set</div>
-                                @endif
-                                <p class="text-3xl font-semibold">{{ $network }}</p>
-                            </div>
-                        @endif
-                    @endforeach
-                </div>
-            </div>
-
-            @if ($reviewQr || $showMissingLinks)
-                <div class="flex w-full items-center gap-10 rounded-[2.5rem] bg-cream/8 p-10">
-                    @if ($reviewQr)
-                        <div class="qr w-72 shrink-0">{!! $reviewQr !!}</div>
-                    @else
-                        <div class="grid size-72 shrink-0 place-items-center rounded-3xl border-4 border-dashed border-cream/40 text-2xl text-cream/70">Link not set</div>
-                    @endif
-                    <div class="flex flex-col gap-4">
-                        <h3 class="font-display text-5xl leading-tight">How was your meal?</h3>
-                        <p class="text-3xl leading-snug">Scan to leave a Google Maps review.</p>
-                        <p class="text-2xl text-cream/70">Reviews are optional and do not affect the draw.</p>
-                    </div>
-                </div>
-            @endif
+            </x-kiosk.links>
 
             <button type="button" class="btn btn-primary w-full" data-go="done">Finish</button>
         </section>
@@ -126,7 +96,7 @@
                 </h2>
             </div>
             <div class="flex w-full flex-col items-center gap-9">
-                <p class="text-4xl leading-snug text-balance">Good luck, <span id="guest-name"></span>. We draw {{ $winnerCount }} winners on the morning of 25 December and message them on WhatsApp.</p>
+                <p class="text-4xl leading-snug text-balance">Good luck, <span id="guest-name"></span>. We draw {{ $winnerCount }} winners on the morning of 25&nbsp;December and message them on WhatsApp.</p>
                 <button type="button" class="btn btn-quiet w-full" data-go="welcome">Done</button>
             </div>
         </section>
