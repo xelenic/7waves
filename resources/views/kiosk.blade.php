@@ -79,7 +79,7 @@
             <x-kiosk.links>
                 <div class="flex flex-col gap-4 text-center">
                     <h2 class="font-display text-6xl">Follow Seven Waves</h2>
-                    <p class="text-3xl text-cream/80">Winners must follow at least one page to claim a prize.</p>
+                    <p class="text-3xl text-cream/80">Winners must like or follow at least two of our pages to claim a prize.</p>
                 </div>
             </x-kiosk.links>
 

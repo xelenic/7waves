@@ -13,7 +13,8 @@ it('shows each winner with a ready-to-send WhatsApp message', function () {
         ->get('/admin/winners')
         ->assertOk()
         ->assertSee('https://wa.me/94771234567?text=Merry%20Christmas%20Nimal', false)
-        ->assertSee(rawurlencode('2nd place in the Seven Waves Christmas draw: Special Dinner for 2 Persons.'), false);
+        ->assertSee(rawurlencode('2nd place in the Seven Waves Christmas draw: Special Dinner for 2 Persons.'), false)
+        ->assertSee(rawurlencode('you like or follow at least two of our pages'), false);
 });
 
 it('marks a winner ready to claim after the bill and follow checks', function () {

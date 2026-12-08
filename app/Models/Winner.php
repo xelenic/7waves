@@ -25,7 +25,7 @@ class Winner extends Model
     public const CHECKLIST = [
         'notified_at' => 'WhatsApp message sent',
         'bill_verified_at' => 'Bill checked',
-        'follow_verified_at' => 'Follows a page',
+        'follow_verified_at' => 'Follows two pages',
     ];
 
     /**
@@ -65,7 +65,7 @@ class Winner extends Model
         $message = implode("\n\n", [
             "Merry Christmas {$this->entry->name}! 🎄",
             'You won '.Number::ordinal($this->place)." place in the Seven Waves Christmas draw: {$this->prize()}.",
-            "To claim your prize, please show us bill {$this->entry->bill_number} and that you follow Seven Waves on Instagram, TikTok or Facebook.",
+            "To claim your prize, please show us bill {$this->entry->bill_number} and that you like or follow at least two of our pages: Instagram, TikTok or Facebook.",
         ]);
 
         return "https://wa.me/{$this->entry->whatsapp}?text=".rawurlencode($message);

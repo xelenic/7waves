@@ -42,7 +42,7 @@ it('tells guests how to claim a draw prize only while the draw is open', functio
 
     $this->get('/wheel')
         ->assertOk()
-        ->assertSeeInOrder(['You are in our Christmas draw!', 'you must like or follow at least one of our pages', QrCode::svg('https://example.com/instagram'), 'Instagram', QrCode::svg('https://example.com/tiktok'), 'TikTok', QrCode::svg('https://example.com/facebook'), 'Facebook', QrCode::svg('https://example.com/review'), 'Reviews are optional and do not affect the draw.'], false)
+        ->assertSeeInOrder(['You are in our Christmas draw!', 'you must like or follow at least two of our pages', QrCode::svg('https://example.com/instagram'), 'Instagram', QrCode::svg('https://example.com/tiktok'), 'TikTok', QrCode::svg('https://example.com/facebook'), 'Facebook', QrCode::svg('https://example.com/review'), 'Reviews are optional and do not affect the draw.'], false)
         ->assertDontSee('Link not set');
 
     $this->travelTo('2026-12-26 19:00:00');
