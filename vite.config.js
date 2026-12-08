@@ -6,11 +6,24 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js'],
+            input: [
+                'resources/css/app.css',
+                'resources/css/kiosk.css',
+                'resources/js/kiosk.js',
+                'resources/js/draw.js',
+                'resources/js/photo.js',
+                'resources/js/wheel.js',
+            ],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
+                bunny('Figtree', {
+                    weights: [400, 600, 700],
+                }),
+                bunny('Marcellus', {
+                    weights: [400],
+                }),
+                bunny('Great Vibes', {
+                    weights: [400],
                 }),
             ],
         }),
