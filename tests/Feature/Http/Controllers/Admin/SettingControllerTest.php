@@ -86,7 +86,7 @@ it('rejects settings that would break the kiosk', function (array $changes, stri
     'no CSV columns' => [['export' => ['rows' => 'guest']], 'export.columns', 'Choose at least one column for the CSV.'],
     'script link' => [['review_url' => 'javascript:alert(1)'], 'review_url', 'Paste the full Google review link, starting with https://'],
     'incomplete page link' => [['social_urls' => ['Instagram' => 'sevenwaves', 'TikTok' => '', 'Facebook' => '']], 'social_urls.Instagram', 'Paste the full page link, starting with https://'],
-    'wheel slice without a chance' => [['wheel' => ['is_open' => '1', 'slices' => wheelSlicesForm(['chance' => ''])]], 'wheel.slices.1.chance', 'Enter a whole number from 1 to 1000.'],
+    'wheel slice without a chance' => [['wheel' => ['is_open' => '1', 'slices' => wheelSlicesForm(['chance' => ''])]], 'wheel.slices.1.chance', 'Enter a whole number from 0 to 1000.'],
     'negative wheel limit' => [['wheel' => ['is_open' => '1', 'slices' => wheelSlicesForm(['stock' => '-1'])]], 'wheel.slices.1.stock', 'Enter a whole number, or leave it empty for no limit.'],
     'two wheel slices with one name' => [['wheel' => ['is_open' => '1', 'slices' => wheelSlicesForm(['label' => 'so close!'])]], 'wheel.slices.1.label', 'Give every slice a different name.'],
     'long wheel slice name' => [['wheel' => ['is_open' => '1', 'slices' => wheelSlicesForm(['label' => 'Royal family dinner for 4 persons'])]], 'wheel.slices.1.label', 'Keep this under 25 characters so it fits on the wheel.'],

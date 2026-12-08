@@ -60,6 +60,19 @@ it('takes a prize off the wheel once its limit is reached', function () {
     expect($result['slices']->pluck('label')->all())->toBe(['Free soft drink']);
 });
 
+it('never lands on a slice with a chance of 0', function () {
+    config(['kiosk.wheel.slices' => [
+        wheelSlice('Dinner', chance: 0),
+        wheelSlice('You Are In Competition'),
+        wheelSlice('So close!', wins: false, chance: 0),
+    ]]);
+
+    $landedSlices = collect(range(1, 30))->map(fn (int $bill): int => app(SpinWheel::class)->handle(wheelGuest("SW-{$bill}"))['landed']);
+
+    expect($landedSlices->unique()->all())->toBe([1])
+        ->and(Spin::distinct()->pluck('prize')->all())->toBe(['You Are In Competition']);
+});
+
 it('ignores slices without a name', function () {
     config(['kiosk.wheel.slices' => [['label' => null, 'wins' => '1', 'chance' => null, 'stock' => null], wheelSlice('Free dessert')]]);
 
@@ -78,6 +91,10 @@ it('does not spin when the wheel is closed', function (array $wheel) {
     'switched off by staff' => [['is_open' => '0', 'slices' => [['label' => 'Dinner', 'wins' => true, 'chance' => 1, 'stock' => null]]]],
     'no prizes left to win' => [['is_open' => '1', 'slices' => [
         ['label' => 'Dinner', 'wins' => true, 'chance' => 1, 'stock' => 0],
+        ['label' => 'So close!', 'wins' => false, 'chance' => 1, 'stock' => null],
+    ]]],
+    'every prize has a chance of 0' => [['is_open' => '1', 'slices' => [
+        ['label' => 'Dinner', 'wins' => true, 'chance' => 0, 'stock' => null],
         ['label' => 'So close!', 'wins' => false, 'chance' => 1, 'stock' => null],
     ]]],
 ]);

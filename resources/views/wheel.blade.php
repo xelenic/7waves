@@ -1,6 +1,9 @@
 @php
     $minimumBill = 'LKR '.number_format(config('kiosk.minimum_bill'));
-    $prizes = $slices->where('wins', true);
+    $wheelPrizes = $slices->where('wins', true)->pluck('label');
+    $prizes = $isDrawOpen
+        ? collect(config('kiosk.prizes'))->countBy()->map(fn (int $count, string $prize): string => $count > 1 ? "{$count} × {$prize}" : $prize)->values()
+        : $wheelPrizes;
 @endphp
 
 <x-layouts.kiosk title="Seven Waves Prize Wheel">
@@ -22,14 +25,17 @@
             @if ($isOpen)
                 <div class="flex w-full flex-col items-center gap-8">
                     <h1 class="font-script text-[9.5rem] leading-none text-gold">Spin &amp; Win</h1>
+                    @if ($isDrawOpen)
+                        <p class="font-display text-[3.2rem] leading-tight">Our Christmas draw prizes</p>
+                    @endif
                     <ul class="grid w-full grid-cols-2 gap-4" style="--prizes: {{ $prizes->count() }}">
                         @foreach ($prizes as $prize)
-                            <li class="prize grid min-h-24 place-items-center rounded-2xl px-4 py-2 text-[2.2rem] leading-tight font-semibold text-balance last:odd:col-span-2" style="--index: {{ $loop->index }}">{{ $prize['label'] }}</li>
+                            <li class="prize grid min-h-24 place-items-center rounded-2xl px-4 py-2 text-[2.2rem] leading-tight font-semibold text-balance last:odd:col-span-2" style="--index: {{ $loop->index }}">{{ $prize }}</li>
                         @endforeach
                     </ul>
                     <div class="flex flex-col gap-2">
                         <p class="font-display text-[3.2rem] leading-tight">Spend {{ $minimumBill }} or more to play</p>
-                        <p class="text-2xl text-cream/80">One spin for every bill.@if ($prizes->count() < $slices->count()) Not every spin wins.@endif</p>
+                        <p class="text-2xl text-cream/80">One spin for every bill.@if ($isDrawOpen) Every spin enters your bill in the draw.@elseif ($wheelPrizes->count() < $slices->count()) Not every spin wins.@endif</p>
                     </div>
                     <button type="button" id="spin" class="btn btn-primary w-full py-11 text-[3.5rem]">Tap to spin</button>
                 </div>

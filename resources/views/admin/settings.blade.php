@@ -57,7 +57,7 @@
         <section id="wheel" class="flex scroll-mt-8 flex-col gap-5 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
             <div class="flex flex-col gap-1">
                 <h2 class="text-lg font-bold">Prize wheel</h2>
-                <p class="text-slate-600">A slice with twice the chance comes up twice as often, but every slice looks the same size to guests. A prize leaves the wheel when its limit is reached. Clear a name to remove that slice.</p>
+                <p class="text-slate-600">A slice with twice the chance comes up twice as often, but every slice looks the same size to guests. A chance of 0 keeps a slice on the wheel without it ever coming up. A prize leaves the wheel when its limit is reached. Clear a name to remove that slice.</p>
             </div>
             <fieldset class="flex flex-wrap gap-x-8 gap-y-2">
                 <legend class="mb-2 font-semibold">Wheel kiosk</legend>
@@ -91,11 +91,11 @@
                                         @endforeach
                                     </select>
                                 </td>
-                                <td class="w-28 pr-3 pb-3"><x-admin.cell label="Slice {{ $number }} chance" name="wheel[slices][{{ $number }}][chance]" type="number" min="1" max="1000" :value="$slice['chance']" /></td>
+                                <td class="w-28 pr-3 pb-3"><x-admin.cell label="Slice {{ $number }} chance" name="wheel[slices][{{ $number }}][chance]" type="number" min="0" max="1000" :value="$slice['chance']" /></td>
                                 <td class="w-32 pr-3 pb-3"><x-admin.cell label="Slice {{ $number }} limit" name="wheel[slices][{{ $number }}][stock]" type="number" min="0" :value="$slice['stock']" placeholder="No limit" /></td>
                                 <td class="w-40 py-2 whitespace-nowrap text-slate-600 tabular-nums">
                                     @if ($liveSlice)
-                                        {{ Number::percentage($liveSlice['chance'] / $liveSlices->sum('chance') * 100, maxPrecision: 1) }}@if ($slice['wins']), {{ $wonCounts->get($slice['label'], 0) }} won @endif
+                                        {{ Number::percentage($liveSlices->sum('chance') > 0 ? $liveSlice['chance'] / $liveSlices->sum('chance') * 100 : 0, maxPrecision: 1) }}@if ($slice['wins']), {{ $wonCounts->get($slice['label'], 0) }} won @endif
                                     @elseif (filled($slice['label']))
                                         Limit reached
                                     @endif

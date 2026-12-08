@@ -8,7 +8,17 @@ beforeEach(function () {
     config(['kiosk.wheel.slices' => [['label' => 'Free dessert', 'wins' => true, 'chance' => 1, 'stock' => null]]]);
 });
 
-it('lists only the prizes guests can still win', function () {
+it('lists the Christmas draw prizes while the draw is open', function () {
+    config(['kiosk.prizes' => [1 => 'Royal Family Dinner for 4 Persons', 2 => '15% Discount on Next Bill', 3 => '15% Discount on Next Bill']]);
+
+    $this->get('/wheel')
+        ->assertOk()
+        ->assertSeeInOrder(['Spin &amp; Win', 'Our Christmas draw prizes', 'Royal Family Dinner for 4 Persons', '2 × 15% Discount on Next Bill', 'Every spin enters your bill in the draw.', 'Tap to spin'], false)
+        ->assertDontSee('Free dessert</li>', false);
+});
+
+it('lists only the wheel prizes guests can still win once the draw has closed', function () {
+    $this->travelTo('2026-12-26 19:00:00');
     config(['kiosk.wheel.slices' => [
         ['label' => 'Free dessert', 'wins' => true, 'chance' => 1, 'stock' => null],
         ['label' => 'Dinner for 2', 'wins' => true, 'chance' => 1, 'stock' => 0],

@@ -42,12 +42,12 @@ class Wheel
     }
 
     /**
-     * Guests can spin while staff have the wheel switched on and there is something left to win.
+     * Guests can spin while staff have the wheel switched on and a prize with a chance above 0 is left to win.
      *
      * @param  Collection<int, array{label: string, wins: bool, chance: int}>  $slices
      */
     public static function isOpen(Collection $slices): bool
     {
-        return config('kiosk.wheel.is_open') && $slices->contains('wins', true);
+        return config('kiosk.wheel.is_open') && $slices->contains(fn (array $slice): bool => $slice['wins'] && $slice['chance'] > 0);
     }
 }

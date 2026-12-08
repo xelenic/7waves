@@ -37,7 +37,7 @@ class UpdateSettingsRequest extends FormRequest
             'wheel.slices.*' => ['array:label,wins,chance,stock', 'required_array_keys:label,wins,chance,stock'],
             'wheel.slices.*.label' => ['nullable', 'string', 'max:24', 'distinct:ignore_case'],
             'wheel.slices.*.wins' => ['required', 'boolean'],
-            'wheel.slices.*.chance' => ['nullable', 'required_with:wheel.slices.*.label', 'integer', 'min:1', 'max:1000'],
+            'wheel.slices.*.chance' => ['nullable', 'required_with:wheel.slices.*.label', 'integer', 'min:0', 'max:1000'],
             'wheel.slices.*.stock' => ['nullable', 'integer', 'min:0', 'max:100000'],
         ];
 
@@ -68,7 +68,7 @@ class UpdateSettingsRequest extends FormRequest
             'social_urls.*.url' => 'Paste the full page link, starting with https://',
             'wheel.slices.*.label.max' => 'Keep this under 25 characters so it fits on the wheel.',
             'wheel.slices.*.label.distinct' => 'Give every slice a different name.',
-            'wheel.slices.*.chance.*' => 'Enter a whole number from 1 to 1000.',
+            'wheel.slices.*.chance.*' => 'Enter a whole number from 0 to 1000.',
             'wheel.slices.*.stock.*' => 'Enter a whole number, or leave it empty for no limit.',
             'closes_at.after' => 'Entries must close after they open.',
             'prizes.*.required' => 'Every place needs a prize.',
