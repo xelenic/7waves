@@ -1,4 +1,5 @@
 import { createDetailsForm } from './kiosk/details';
+import { createFullscreenButton } from './kiosk/fullscreen';
 import { createPrizeWheel } from './kiosk/prize-wheel';
 import { createScreens } from './kiosk/screens';
 import { createWheelSounds } from './kiosk/wheel-sounds';
@@ -108,6 +109,7 @@ function showResult({ slices, landed, bill_number: billNumber }) {
     }
 }
 
+createFullscreenButton(document.getElementById('fullscreen'));
 playVideo(true);
 
 if (wheel) {

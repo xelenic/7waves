@@ -515,3 +515,40 @@ html.phone {
         animation: none;
     }
 }
+
+/* A small, faint full screen toggle in the corner, for staff */
+.fullscreen {
+    position: fixed;
+    top: 1.25rem;
+    right: 1.25rem;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 1rem;
+    background: rgb(10 16 48 / 0.45);
+    color: var(--color-cream);
+    opacity: 0.45;
+    cursor: pointer;
+    transition: opacity 150ms;
+
+    &[hidden] {
+        display: none;
+    }
+
+    &:hover,
+    &:focus-visible {
+        opacity: 1;
+    }
+
+    & svg {
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+
+    &[aria-pressed='true'] [data-enter],
+    &[aria-pressed='false'] [data-exit] {
+        display: none;
+    }
+}
