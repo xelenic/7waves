@@ -138,4 +138,6 @@
 
         <x-kiosk.idle />
     </main>
+
+    <x-kiosk.fullscreen />
 </x-layouts.kiosk>
