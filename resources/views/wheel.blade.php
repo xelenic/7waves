@@ -109,7 +109,7 @@
                     </div>
                     <div class="flex flex-col gap-3 rounded-3xl px-8 py-6 inset-ring-4 inset-ring-gold">
                         <h3 class="text-4xl font-bold text-gold">Important if you win</h3>
-                        <p class="text-3xl leading-snug font-semibold text-balance">To claim your draw prize, you must like or follow at least one of our pages. Scan a code now so you are ready.</p>
+                        <p class="text-3xl leading-snug font-semibold text-balance">To claim your draw prize, you must like or follow at least two of our pages. Scan a code now so you are ready.</p>
                     </div>
                 </x-kiosk.links>
 
