@@ -533,6 +533,10 @@ html.phone {
     cursor: pointer;
     transition: opacity 150ms;
 
+    &[hidden] {
+        display: none;
+    }
+
     &:hover,
     &:focus-visible {
         opacity: 1;
