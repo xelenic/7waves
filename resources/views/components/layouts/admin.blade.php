@@ -16,7 +16,7 @@
         <meta name="robots" content="noindex">
         <title>{{ $title }} | Seven Waves Christmas</title>
         @fonts
-        @vite('resources/css/app.css')
+        @vite(['resources/css/app.css', 'resources/js/admin.js'])
     </head>
     <body class="min-h-dvh bg-slate-50 font-sans text-slate-900 antialiased lg:flex">
         @auth

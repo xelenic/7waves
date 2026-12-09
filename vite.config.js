@@ -8,6 +8,7 @@ export default defineConfig({
         laravel({
             input: [
                 'resources/css/app.css',
+                'resources/js/admin.js',
                 'resources/css/kiosk.css',
                 'resources/js/kiosk.js',
                 'resources/js/draw.js',
