@@ -28,6 +28,7 @@
                     <th class="px-4 py-3 font-semibold">Bill number</th>
                     <th class="px-4 py-3 font-semibold">Spun</th>
                     <th class="px-4 py-3 font-semibold">Handed over</th>
+                    <th class="px-4 py-3"><span class="sr-only">Actions</span></th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -40,7 +41,7 @@
                         <td class="px-4 py-3 whitespace-nowrap">{{ $spin->created_at->format('j M, g:i a') }}</td>
                         <td class="px-4 py-3 whitespace-nowrap">
                             @if ($spin->prize)
-                                <form method="POST" action="{{ route('admin.spins.update', $spin) }}">
+                                <form method="POST" action="{{ route('admin.spins.handover.update', $spin) }}">
                                     @csrf
                                     @method('PATCH')
                                     <input type="hidden" name="claimed" value="{{ $spin->claimed_at ? 0 : 1 }}">
@@ -48,10 +49,20 @@
                                 </form>
                             @endif
                         </td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap">
+                            <div class="flex items-center justify-end gap-2">
+                                <a href="{{ route('admin.spins.edit', $spin) }}" class="rounded-lg px-3 py-1.5 font-semibold ring-1 ring-slate-300 ring-inset hover:bg-slate-50">Edit<span class="sr-only"> spin for {{ $spin->entry->name }}</span></a>
+                                <button type="button" data-dialog-open="delete-spin-{{ $spin->id }}" class="cursor-pointer rounded-lg px-3 py-1.5 font-semibold text-red-700 ring-1 ring-red-200 ring-inset hover:bg-red-50">Delete<span class="sr-only"> spin for {{ $spin->entry->name }}</span></button>
+                            </div>
+                            <x-admin.confirm-delete id="delete-spin-{{ $spin->id }}" title="Delete this spin?" :action="route('admin.spins.destroy', $spin)" confirm="Delete spin">
+                                <x-admin.spin-summary :spin="$spin" />
+                                <p>The guest's lead stays, so they can spin the wheel again with this bill. This cannot be undone.</p>
+                            </x-admin.confirm-delete>
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="px-4 py-12 text-center text-slate-600">{{ $search === '' ? 'No spins yet. They appear here as guests use the wheel.' : 'No spins match your search.' }}</td>
+                        <td colspan="7" class="px-4 py-12 text-center text-slate-600">{{ $search === '' ? 'No spins yet. They appear here as guests use the wheel.' : 'No spins match your search.' }}</td>
                     </tr>
                 @endforelse
             </tbody>
