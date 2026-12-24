@@ -27,6 +27,7 @@
                         <a href="{{ route($route) }}" @class(['rounded-lg px-3 py-2 font-semibold hover:bg-white/10', 'bg-white/15' => request()->routeIs($route)]) @if (request()->routeIs($route)) aria-current="page" @endif>{{ $label }}</a>
                     @endforeach
                     <a href="{{ route('admin.draw.show') }}" target="_blank" class="rounded-lg px-3 py-2 font-semibold hover:bg-white/10">Draw screen <span aria-hidden="true">↗</span></a>
+                    <a href="{{ route('admin.draw.kiosk') }}" target="_blank" class="rounded-lg px-3 py-2 font-semibold hover:bg-white/10">Kiosk draw screen <span aria-hidden="true">↗</span></a>
                     <form method="POST" action="{{ route('logout') }}" class="ml-auto lg:mt-auto lg:ml-0">
                         @csrf
                         <button class="w-full cursor-pointer rounded-lg px-3 py-2 text-left text-white/80 hover:bg-white/10 hover:text-white">Sign out</button>

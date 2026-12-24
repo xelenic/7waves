@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DrawController;
+use App\Http\Controllers\Admin\DrawKioskController;
 use App\Http\Controllers\Admin\LeadController;
 use App\Http\Controllers\Admin\LeadExportController;
 use App\Http\Controllers\Admin\SettingController;
@@ -47,6 +48,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/leads/{entry}', [LeadController::class, 'destroy'])->name('leads.destroy');
         Route::get('/draw', [DrawController::class, 'show'])->name('draw.show');
         Route::post('/draw', [DrawController::class, 'store'])->name('draw.store');
+        Route::get('/draw/kiosk', DrawKioskController::class)->name('draw.kiosk');
         Route::get('/winners', [WinnerController::class, 'index'])->name('winners.index');
         Route::patch('/winners/{winner}', [WinnerController::class, 'update'])->name('winners.update');
         Route::post('/winners/{winner}/replacement', [WinnerReplacementController::class, 'store'])->name('winners.replacement.store');

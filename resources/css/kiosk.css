@@ -243,7 +243,7 @@ html.phone {
 }
 
 /* The draw prizes are taller, so the title above them needs a darker video behind it. */
-#kiosk:has(.awards) .welcome-video::after {
+:is(#kiosk, #draw-kiosk):has(.awards) .welcome-video::after {
     background: linear-gradient(
         rgb(10 16 48 / 0.9),
         rgb(10 16 48 / 0.65) 18%,
@@ -255,7 +255,13 @@ html.phone {
     );
 }
 
+/* A long prize list covers more of the video, so fade the video further. */
+:has(.awards-compact) > .welcome-video video {
+    opacity: 0.4;
+}
+
 #kiosk:not([data-current='welcome']) .welcome-video,
+#draw-kiosk:not([data-current='start']) .welcome-video,
 :is([data-current='welcome'], [data-current='details'], [data-current='follow']) .wheel {
     opacity: 0;
 }
@@ -550,5 +556,147 @@ html.phone {
     &[aria-pressed='true'] [data-enter],
     &[aria-pressed='false'] [data-exit] {
         display: none;
+    }
+}
+
+/* Christmas draw on the kiosk screen */
+
+.rays {
+    position: absolute;
+    inset: -7rem;
+    border-radius: 50%;
+    background: repeating-conic-gradient(rgb(233 199 123 / 0.24) 0deg 7deg, transparent 7deg 20deg);
+    mask: radial-gradient(closest-side, #000 25%, transparent);
+    opacity: 0.55;
+    transition: opacity 600ms;
+    animation: rays 30s linear infinite;
+}
+
+#draw-kiosk:has(.ticket[data-state='won']) .rays {
+    opacity: 1;
+}
+
+@keyframes rays {
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+.bauble-hero {
+    --bauble: 24rem;
+    box-shadow: 0 2rem 5rem rgb(0 0 0 / 0.5), 0 0 7rem -1rem var(--metal);
+}
+
+/* Each place drops in on its string, then swings like the others. */
+.bauble-hero.bauble-enter {
+    animation:
+        bauble-drop 900ms cubic-bezier(0.3, 1.4, 0.6, 1) both,
+        bauble 3.2s ease-in-out 900ms infinite alternate;
+}
+
+@keyframes bauble-drop {
+    from {
+        opacity: 0;
+        transform: translateY(-45rem) rotate(-14deg);
+    }
+
+    to {
+        transform: rotate(-5deg);
+    }
+}
+
+.ticket {
+    display: grid;
+    align-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 22rem;
+    border-radius: 2.5rem;
+    padding: 2.5rem 3rem;
+    background: rgb(10 16 48 / 0.75);
+    box-shadow: inset 0 0 0 0.25rem rgb(233 199 123 / 0.45);
+    transition: background 400ms, box-shadow 400ms;
+}
+
+.ticket[data-state='rolling'] p:first-child {
+    color: rgb(253 246 227 / 0.55);
+}
+
+.ticket[data-state='won'] {
+    background: linear-gradient(115deg, rgb(233 199 123 / 0.3), transparent 70%), rgb(10 16 48 / 0.85);
+    box-shadow: inset 0 0 0 0.35rem var(--color-gold), 0 0 6rem -1rem rgb(233 199 123 / 0.7);
+}
+
+.ticket[data-state='won'] p {
+    animation: name-in 700ms cubic-bezier(0.3, 1.5, 0.6, 1) both;
+}
+
+.ticket[data-state='won'] p + p {
+    animation-delay: 150ms;
+}
+
+@keyframes name-in {
+    from {
+        opacity: 0;
+        transform: scale(0.6);
+    }
+}
+
+.progress-bauble {
+    --bauble: 4.6rem;
+    transition: opacity 300ms, filter 300ms;
+}
+
+.progress-bauble[data-state='waiting'] {
+    opacity: 0.35;
+    filter: grayscale(0.8);
+}
+
+.progress-bauble[data-state='current'] {
+    animation: bauble-pulse 800ms ease-in-out infinite alternate;
+}
+
+@keyframes bauble-pulse {
+    to {
+        transform: scale(1.2);
+        box-shadow: 0 0 2rem var(--metal);
+    }
+}
+
+.winner-row {
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+    border-radius: 1.5rem;
+    padding: 0.5rem 1.6rem;
+    background: rgb(253 246 227 / 0.07);
+    box-shadow: inset 0 0 0 0.125rem rgb(233 199 123 / 0.25);
+
+    & .bauble {
+        --bauble: 4.8rem;
+    }
+}
+
+.winner-row[data-place='1'] {
+    background: linear-gradient(115deg, rgb(240 190 75 / 0.32), transparent 65%), rgb(10 16 48 / 0.6);
+    box-shadow: inset 0 0 0 0.2rem #f0be4b, 0 0 3rem -0.5rem rgb(240 190 75 / 0.5);
+}
+
+.winner-row:not([data-revealed]) [data-name] {
+    font-weight: 400;
+    color: rgb(253 246 227 / 0.5);
+}
+
+[data-current='board'] .winner-row {
+    animation: prize-in 600ms cubic-bezier(0.3, 1.5, 0.6, 1) calc(200ms + var(--index) * 90ms) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rays,
+    .bauble-hero.bauble-enter,
+    .progress-bauble[data-state='current'],
+    .ticket[data-state='won'] p,
+    [data-current='board'] .winner-row {
+        animation: none;
     }
 }

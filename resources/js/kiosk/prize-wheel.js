@@ -198,7 +198,8 @@ function wrap(label, length) {
     }, []);
 }
 
-function throwConfetti(container) {
+/** Burst confetti out of the middle of the container. */
+export function throwConfetti(container) {
     for (let index = 0; index < 90; index++) {
         const piece = document.createElement('i');
         const angle = Math.random() * Math.PI * 2;

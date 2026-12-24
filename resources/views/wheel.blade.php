@@ -1,10 +1,6 @@
 @php
     $minimumBill = 'LKR '.number_format(config('kiosk.minimum_bill'));
     $wheelPrizes = $slices->where('wins', true)->pluck('label');
-    $awards = collect(config('kiosk.prizes'))
-        ->chunkWhile(fn (string $prize, int $place, $sharedPlaces): bool => $prize === $sharedPlaces->last())
-        ->map(fn ($sharedPlaces): array => ['places' => $sharedPlaces->keys(), 'label' => $sharedPlaces->first()]);
-    $isLongAwardList = $isDrawOpen && ($awards->count() > 4 || $awards->contains(fn (array $award): bool => mb_strlen($award['label']) > 40));
 @endphp
 
 <x-layouts.kiosk title="Seven Waves Prize Wheel">
@@ -16,7 +12,7 @@
         class="fixed inset-0 m-auto h-[120rem] w-[67.5rem] overflow-hidden">
 
         <div class="welcome-video absolute inset-0" aria-hidden="true">
-            <video id="welcome-video" src="{{ asset('videos/welcome.mp4') }}" poster="{{ asset('videos/welcome.jpg') }}" @class(['size-full object-cover', 'opacity-40' => $isLongAwardList]) autoplay muted loop playsinline preload="auto"></video>
+            <video id="welcome-video" src="{{ asset('videos/welcome.mp4') }}" poster="{{ asset('videos/welcome.jpg') }}" class="size-full object-cover" autoplay muted loop playsinline preload="auto"></video>
         </div>
 
         {{-- Step 1: start --}}
@@ -28,21 +24,7 @@
                     <h1 class="font-script text-[9.5rem] leading-none text-gold text-shadow-lg">Spin &amp; Win</h1>
                     @if ($isDrawOpen)
                         <p class="-mt-6 font-display text-[3.2rem] leading-tight">Our Christmas draw prizes</p>
-                        <ul @class(['awards', 'awards-compact' => $isLongAwardList]) style="--prizes: {{ $awards->count() }}">
-                            @foreach ($awards as $award)
-                                <li @class(['award', 'award-shared' => $award['places']->count() > 1]) data-place="{{ $award['places']->first() }}" style="--index: {{ $loop->index }}">
-                                    <span class="flex gap-[0.5rem]" aria-hidden="true">
-                                        @foreach ($award['places'] as $place)
-                                            <b class="bauble" data-place="{{ $place }}">{{ $place }}</b>
-                                        @endforeach
-                                    </span>
-                                    <span class="award-text">
-                                        <span class="award-place">{{ $award['places']->only([0, $award['places']->count() - 1])->map(fn (int $place): string => Number::ordinal($place))->join(' to ') }} place</span>
-                                        <span class="award-label">{{ $award['label'] }}</span>
-                                    </span>
-                                </li>
-                            @endforeach
-                        </ul>
+                        <x-kiosk.awards />
                     @else
                         <ul class="grid w-full grid-cols-2 gap-4" style="--prizes: {{ $wheelPrizes->count() }}">
                             @foreach ($wheelPrizes as $prize)

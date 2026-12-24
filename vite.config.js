@@ -12,6 +12,7 @@ export default defineConfig({
                 'resources/css/kiosk.css',
                 'resources/js/kiosk.js',
                 'resources/js/draw.js',
+                'resources/js/draw-kiosk.js',
                 'resources/js/photo.js',
                 'resources/js/wheel.js',
             ],
