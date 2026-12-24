@@ -46,6 +46,7 @@ class DrawController extends Controller
                 'place' => $winner->place,
                 'name' => $winner->entry->name,
                 'whatsapp' => $winner->entry->maskedWhatsapp(),
+                'bill_number' => $winner->entry->bill_number,
             ]),
         ]);
     }
@@ -53,7 +54,7 @@ class DrawController extends Controller
     /**
      * Made-up winners, so staff can practise without touching real entries.
      *
-     * @return Collection<int, array{place: int, name: string, whatsapp: string}>
+     * @return Collection<int, array{place: int, name: string, whatsapp: string, bill_number: string}>
      */
     private function rehearsalWinners(): Collection
     {
@@ -61,6 +62,7 @@ class DrawController extends Controller
             'place' => $place,
             'name' => self::REHEARSAL_NAMES[$index % count(self::REHEARSAL_NAMES)],
             'whatsapp' => '+9470 ••• ••00',
+            'bill_number' => 'SAMPLE-'.($index + 1),
         ]);
     }
 }

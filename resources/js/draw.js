@@ -1,3 +1,4 @@
+import { createFullscreenButton } from './kiosk/fullscreen';
 import { post } from './kiosk/post';
 import { createTree } from './kiosk/tree';
 
@@ -10,6 +11,7 @@ const errorMessage = document.getElementById('draw-error');
 const place = document.getElementById('reveal-place');
 const name = document.getElementById('reveal-name');
 const whatsapp = document.getElementById('reveal-whatsapp');
+const bill = document.getElementById('reveal-bill');
 const prize = document.getElementById('reveal-prize');
 const tree = createTree(document.getElementById('tree'));
 
@@ -30,6 +32,7 @@ function addToBoard(winner) {
     row.dataset.revealed = '';
     row.querySelector('[data-name]').textContent = winner.name;
     row.querySelector('[data-whatsapp]').textContent = winner.whatsapp;
+    row.querySelector('[data-bill]').textContent = `Bill ${winner.bill_number}`;
 }
 
 /** Roll random digits, not guests' real names, to build suspense. */
@@ -55,7 +58,7 @@ async function revealNext() {
 
     const row = rowFor(winner);
     place.textContent = `${row.dataset.label} place`;
-    whatsapp.textContent = '';
+    whatsapp.textContent = bill.textContent = '';
     prize.textContent = row.dataset.prize;
 
     await roll();
@@ -63,6 +66,7 @@ async function revealNext() {
     waiting.shift();
     name.textContent = winner.name;
     whatsapp.textContent = winner.whatsapp;
+    bill.textContent = `Bill ${winner.bill_number}`;
     addToBoard(winner);
     tree.celebrate();
     updateButtons();
@@ -72,7 +76,7 @@ async function revealAll() {
     await loadWinners();
     waiting.forEach(addToBoard);
     waiting = [];
-    place.textContent = whatsapp.textContent = prize.textContent = '';
+    place.textContent = whatsapp.textContent = bill.textContent = prize.textContent = '';
     name.textContent = 'Congratulations to all our winners!';
     updateButtons();
 }
@@ -107,6 +111,8 @@ async function run(action) {
 
 nextButton.addEventListener('click', () => run(revealNext));
 allButton.addEventListener('click', () => run(revealAll));
+
+createFullscreenButton(document.getElementById('fullscreen'));
 
 if ('alreadyDrawn' in draw.dataset) {
     nextButton.textContent = 'Reveal one by one';

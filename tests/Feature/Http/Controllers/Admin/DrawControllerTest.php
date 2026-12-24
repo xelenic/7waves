@@ -12,19 +12,20 @@ it('rehearses with sample names while entries are open', function () {
         ->postJson('/admin/draw')
         ->assertOk()
         ->assertJsonCount(10, 'winners')
+        ->assertJsonPath('winners.0.bill_number', 'SAMPLE-1')
         ->assertDontSee('Nimal Perera');
 
     $this->assertDatabaseEmpty(Winner::class);
 });
 
-it('draws the winners with masked numbers once entries close', function () {
+it('draws the winners with masked numbers and bill numbers once entries close', function () {
     $this->travelTo('2026-12-25 08:00:00');
-    $entry = Entry::factory()->create(['name' => 'Nimal Perera', 'whatsapp' => '94771234567', 'created_at' => '2026-12-10 19:00:00']);
+    $entry = Entry::factory()->create(['name' => 'Nimal Perera', 'whatsapp' => '94771234567', 'bill_number' => 'SW-1042', 'created_at' => '2026-12-10 19:00:00']);
 
     $this->actingAs(User::factory()->create())
         ->postJson('/admin/draw')
         ->assertOk()
-        ->assertExactJson(['winners' => [['place' => 1, 'name' => 'Nimal Perera', 'whatsapp' => '+9477 ••• ••67']]]);
+        ->assertExactJson(['winners' => [['place' => 1, 'name' => 'Nimal Perera', 'whatsapp' => '+9477 ••• ••67', 'bill_number' => 'SW-1042']]]);
 
     expect(Winner::sole()->entry_id)->toBe($entry->id);
 });

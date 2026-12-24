@@ -20,6 +20,7 @@ const prizeLabel = document.getElementById('reveal-prize');
 const ticket = document.getElementById('ticket');
 const nameLabel = document.getElementById('reveal-name');
 const numberLabel = document.getElementById('reveal-number');
+const billLabel = document.getElementById('reveal-bill');
 const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sounds = createWheelSounds();
 
@@ -55,6 +56,7 @@ function addToBoard(winner) {
     row.dataset.revealed = '';
     row.querySelector('[data-name]').textContent = winner.name;
     row.querySelector('[data-whatsapp]').textContent = winner.whatsapp;
+    row.querySelector('[data-bill]').textContent = `Bill ${winner.bill_number}`;
     progressFor(winner.place).dataset.state = 'done';
 }
 
@@ -107,6 +109,7 @@ async function revealNext() {
     placeLabel.textContent = `${row.dataset.label} place`;
     prizeLabel.textContent = row.dataset.prize;
     nameLabel.textContent = 'Who will it be?';
+    billLabel.hidden = true;
     ticket.dataset.state = 'rolling';
     progressFor(winner.place).dataset.state = 'current';
     // Invisible rather than hidden, so the places below the name do not jump.
@@ -123,6 +126,8 @@ async function revealNext() {
     waiting.shift();
     nameLabel.textContent = winner.name;
     numberLabel.textContent = winner.whatsapp;
+    billLabel.textContent = `Bill ${winner.bill_number}`;
+    billLabel.hidden = false;
     ticket.dataset.state = 'won';
     addToBoard(winner);
     sounds.win();
@@ -174,4 +179,5 @@ kiosk.querySelector('[data-go="start"]').addEventListener('click', () => show('s
 document.addEventListener('contextmenu', (event) => event.preventDefault());
 
 createFullscreenButton(document.getElementById('fullscreen'));
+createFullscreenButton(document.getElementById('fullscreen-start'));
 show('start');

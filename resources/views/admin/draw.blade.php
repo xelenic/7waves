@@ -20,6 +20,7 @@
                 <p id="reveal-place" class="text-4xl font-semibold text-gold"></p>
                 <p id="reveal-name" class="font-display text-8xl leading-tight text-balance">{{ count($prizes) }} winners</p>
                 <p id="reveal-whatsapp" class="text-4xl tabular-nums"></p>
+                <p id="reveal-bill" class="text-3xl font-semibold text-gold"></p>
                 <p id="reveal-prize" class="text-4xl text-cream/85"></p>
             </div>
 
@@ -41,9 +42,14 @@
                         <span data-name class="truncate text-2xl font-semibold">&nbsp;</span>
                         <span class="truncate text-xl text-cream/75">{{ $prize }}</span>
                     </span>
-                    <span data-whatsapp class="shrink-0 text-xl tabular-nums"></span>
+                    <span class="flex shrink-0 flex-col items-end">
+                        <span data-whatsapp class="text-xl tabular-nums"></span>
+                        <span data-bill class="max-w-60 truncate text-lg text-cream/75"></span>
+                    </span>
                 </li>
             @endforeach
         </ol>
+
+        <x-kiosk.fullscreen />
     </main>
 </x-layouts.kiosk>

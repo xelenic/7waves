@@ -28,9 +28,18 @@
                 <p class="text-2xl font-semibold text-[#ffb4ab]" role="alert" data-error hidden></p>
                 <div class="flex w-full flex-col gap-5">
                     <button type="button" id="start" class="btn btn-primary w-full py-11 text-[3.5rem]">{{ $alreadyDrawn ? 'Reveal the winners' : 'Start the draw' }}</button>
-                    @if ($alreadyDrawn)
-                        <button type="button" id="show-all" class="btn btn-quiet w-full">Show all winners</button>
-                    @endif
+                    <div class="flex gap-5">
+                        <button type="button" id="fullscreen-start" class="btn btn-quiet grow gap-4" aria-pressed="false" hidden>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-[2.6rem]" aria-hidden="true">
+                                <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+                            </svg>
+                            <span data-enter>Full screen</span>
+                            <span data-exit>Exit full screen</span>
+                        </button>
+                        @if ($alreadyDrawn)
+                            <button type="button" id="show-all" class="btn btn-quiet grow">Show all winners</button>
+                        @endif
+                    </div>
                 </div>
             </div>
         </section>
@@ -51,7 +60,10 @@
                 <p id="reveal-prize" class="text-[3.2rem] leading-tight font-semibold text-balance"></p>
                 <div id="ticket" class="ticket" data-state="rolling">
                     <p id="reveal-name" class="font-display text-[6.5rem] leading-tight text-balance"></p>
-                    <p id="reveal-number" class="text-[3.6rem] font-bold text-gold tabular-nums"></p>
+                    <p class="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+                        <span id="reveal-number" class="text-[3.6rem] font-bold text-gold tabular-nums"></span>
+                        <span id="reveal-bill" class="bill-tag" hidden></span>
+                    </p>
                 </div>
             </div>
 
@@ -82,7 +94,10 @@
                             <span data-name class="truncate text-[2.4rem] leading-tight font-bold">No winner drawn</span>
                             <span class="truncate text-[1.7rem] leading-tight text-cream/75"><span class="sr-only">{{ Number::ordinal($place) }} place: </span>{{ $prize }}</span>
                         </span>
-                        <span data-whatsapp class="shrink-0 text-[2.2rem] font-semibold text-gold tabular-nums"></span>
+                        <span class="flex shrink-0 flex-col items-end">
+                            <span data-whatsapp class="text-[2.2rem] leading-tight font-semibold text-gold tabular-nums"></span>
+                            <span data-bill class="max-w-[17rem] truncate text-[1.7rem] leading-tight text-cream/85"></span>
+                        </span>
                     </li>
                 @endforeach
             </ol>
