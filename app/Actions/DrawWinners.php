@@ -4,7 +4,6 @@ namespace App\Actions;
 
 use App\Models\Entry;
 use App\Models\Winner;
-use App\Support\Campaign;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -21,6 +20,26 @@ class DrawWinners
         Cache::lock('draw-winners', 30)->block(10, fn () => DB::transaction($this->fillVacantPlaces(...)));
     }
 
+    /**
+     * Throw away the winners and draw every place again.
+     *
+     * Refuses, and returns false, once staff have messaged, checked off or
+     * replaced any winner, so nobody who has been told they won loses the prize.
+     */
+    public function redraw(): bool
+    {
+        return Cache::lock('draw-winners', 30)->block(10, fn (): bool => DB::transaction(function (): bool {
+            if (Winner::query()->handledByStaff()->exists()) {
+                return false;
+            }
+
+            Winner::query()->delete();
+            $this->fillVacantPlaces();
+
+            return true;
+        }));
+    }
+
     private function fillVacantPlaces(): void
     {
         $vacantPlaces = array_diff(
@@ -32,8 +51,7 @@ class DrawWinners
 
         $numbersByEntry = Entry::query()
             ->whereNotIn('whatsapp', $drawnNumbers)
-            ->where('created_at', '>=', Campaign::opensAt())
-            ->where('created_at', '<', Campaign::closesAt())
+            ->inDraw()
             ->orderBy('id')
             ->pluck('whatsapp', 'id')
             ->all();

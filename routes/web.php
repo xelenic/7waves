@@ -48,6 +48,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/leads/{entry}', [LeadController::class, 'destroy'])->name('leads.destroy');
         Route::get('/draw', [DrawController::class, 'show'])->name('draw.show');
         Route::post('/draw', [DrawController::class, 'store'])->name('draw.store');
+        Route::put('/draw', [DrawController::class, 'update'])->name('draw.update');
         Route::get('/draw/kiosk', DrawKioskController::class)->name('draw.kiosk');
         Route::get('/winners', [WinnerController::class, 'index'])->name('winners.index');
         Route::patch('/winners/{winner}', [WinnerController::class, 'update'])->name('winners.update');

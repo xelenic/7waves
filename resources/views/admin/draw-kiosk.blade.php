@@ -7,7 +7,8 @@
         @vite(['resources/css/kiosk.css', 'resources/js/draw-kiosk.js'])
     </x-slot:head>
 
-    <main id="draw-kiosk" data-current="start" data-draw-url="{{ route('admin.draw.store', absolute: false) }}"
+    <main id="draw-kiosk" data-current="start" data-draw-url="{{ route('admin.draw.store', absolute: false) }}" data-new-draw-url="{{ route('admin.draw.update', absolute: false) }}"
+        @if ($alreadyDrawn) data-already-drawn @endif
         class="fixed inset-0 m-auto h-[120rem] w-[67.5rem] overflow-hidden">
 
         <div class="welcome-video absolute inset-0" aria-hidden="true">
@@ -26,8 +27,17 @@
                 <p class="-mt-6 font-display text-[3.2rem] leading-tight">{{ $winnerCount }} winners. Who will it be?</p>
                 <x-kiosk.awards />
                 <p class="text-2xl font-semibold text-[#ffb4ab]" role="alert" data-error hidden></p>
+                @if ($isLocked)
+                    <p class="text-2xl text-cream/85">Staff have started contacting these winners, so the draw is locked.</p>
+                @elseif ($alreadyDrawn)
+                    <p class="text-2xl text-cream/85">A new draw replaces the current winners.</p>
+                @endif
                 <div class="flex w-full flex-col gap-5">
-                    <button type="button" id="start" class="btn btn-primary w-full py-11 text-[3.5rem]">{{ $alreadyDrawn ? 'Reveal the winners' : 'Start the draw' }}</button>
+                    @if ($isLocked)
+                        <button type="button" id="start" class="btn btn-primary w-full py-11 text-[3.5rem]">Reveal the winners</button>
+                    @else
+                        <button type="button" id="start" class="btn btn-primary w-full py-11 text-[3.5rem]" data-new-draw>{{ $alreadyDrawn ? 'Start a new draw' : 'Start the draw' }}</button>
+                    @endif
                     <div class="flex gap-5">
                         <button type="button" id="fullscreen-start" class="btn btn-quiet grow gap-4" aria-pressed="false" hidden>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-[2.6rem]" aria-hidden="true">
@@ -37,7 +47,7 @@
                             <span data-exit>Exit full screen</span>
                         </button>
                         @if ($alreadyDrawn)
-                            <button type="button" id="show-all" class="btn btn-quiet grow">Show all winners</button>
+                            <button type="button" id="show-all" class="btn btn-quiet grow">{{ $isLocked ? 'Show all winners' : 'Show current winners' }}</button>
                         @endif
                     </div>
                 </div>
@@ -61,8 +71,8 @@
                 <div id="ticket" class="ticket" data-state="rolling">
                     <p id="reveal-name" class="font-display text-[6.5rem] leading-tight text-balance"></p>
                     <p class="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
-                        <span id="reveal-number" class="text-[3.6rem] font-bold text-gold tabular-nums"></span>
-                        <span id="reveal-bill" class="bill-tag" hidden></span>
+                        <span id="reveal-number" class="text-[3.6rem] font-bold text-gold tabular-nums" hidden></span>
+                        <span id="reveal-bill" class="bill-tag"></span>
                     </p>
                 </div>
             </div>

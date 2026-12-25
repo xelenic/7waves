@@ -48,3 +48,23 @@ it('keeps standing winners and only fills vacant places', function () {
     expect(Winner::standing()->orderBy('place')->pluck('entry_id', 'place')->all())
         ->toBe([1 => $standingWinner->entry_id, 2 => $backup->id]);
 });
+
+it('draws every place again on a redraw', function () {
+    $this->travelTo('2026-12-10 19:00:00');
+    Entry::factory(30)->create();
+    app(DrawWinners::class)->handle();
+    $firstDraw = Winner::pluck('id');
+
+    expect(app(DrawWinners::class)->redraw())->toBeTrue()
+        ->and(Winner::orderBy('place')->pluck('place')->all())->toBe([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+        ->and(Winner::whereIn('id', $firstDraw)->exists())->toBeFalse();
+});
+
+it('refuses to redraw once staff have started on a winner', function (string $column) {
+    $this->travelTo('2026-12-10 19:00:00');
+    Entry::factory(5)->create();
+    $handledWinner = Winner::factory()->create(['place' => 1, $column => now()]);
+
+    expect(app(DrawWinners::class)->redraw())->toBeFalse()
+        ->and(Winner::pluck('id')->all())->toBe([$handledWinner->id]);
+})->with(['notified_at', 'bill_verified_at', 'follow_verified_at', 'disqualified_at']);

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Campaign;
 use App\Support\WhatsAppNumber;
 use Database\Factories\EntryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -55,6 +56,17 @@ class Entry extends Model
      * @param  Builder<Entry>  $query
      * @param  array{search?: string|null, from?: string|null, to?: string|null}  $filters
      */
+    /**
+     * Entries made while the campaign was open, which are the ones in the draw.
+     *
+     * @param  Builder<Entry>  $query
+     */
+    #[Scope]
+    protected function inDraw(Builder $query): void
+    {
+        $query->where('created_at', '>=', Campaign::opensAt())->where('created_at', '<', Campaign::closesAt());
+    }
+
     #[Scope]
     protected function filter(Builder $query, array $filters): void
     {

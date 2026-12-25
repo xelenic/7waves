@@ -3,10 +3,13 @@ import { post } from './kiosk/post';
 import { throwConfetti } from './kiosk/prize-wheel';
 import { createWheelSounds } from './kiosk/wheel-sounds';
 
-/** The rolling numbers start fast and slow down, like a wheel coming to a stop. */
+/** The shuffling bill numbers start fast and slow down, like a wheel coming to a stop. */
 const ROLL_STEPS = 34;
 const FIRST_STEP_MS = 55;
 const LAST_STEP_MS = 330;
+
+/** How long "Tap again" waits before a new draw needs two taps again. */
+const CONFIRM_MS = 5000;
 
 const kiosk = document.getElementById('draw-kiosk');
 const video = document.getElementById('welcome-video');
@@ -24,8 +27,18 @@ const billLabel = document.getElementById('reveal-bill');
 const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sounds = createWheelSounds();
 
+const startLabel = startButton.textContent;
+const isNewDraw = 'newDraw' in startButton.dataset;
+
 /** Winners still to be revealed, last place first. Null until the draw has run. */
 let waiting = null;
+
+/** Real bill numbers from the draw, shuffled on screen before each winner. */
+let shuffleBills = [];
+
+/** Whether starting would replace winners, which needs a second tap to confirm. */
+let hasWinners = 'alreadyDrawn' in kiosk.dataset;
+let confirmTimer = null;
 
 const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 const rowFor = (place) => kiosk.querySelector(`.winner-row[data-place="${place}"]`);
@@ -44,11 +57,38 @@ function show(screen) {
     }
 }
 
+/** Get ready to reveal a draw, starting from an empty board. */
+function useDraw({ winners, bills }) {
+    waiting = winners.toSorted((first, second) => second.place - first.place);
+    shuffleBills = bills.length > 0 ? bills : winners.map((winner) => winner.bill_number);
+
+    kiosk.querySelectorAll('.winner-row').forEach((row) => {
+        delete row.dataset.revealed;
+        row.querySelector('[data-name]').textContent = 'No winner drawn';
+        row.querySelector('[data-whatsapp]').textContent = '';
+        row.querySelector('[data-bill]').textContent = '';
+    });
+    kiosk.querySelectorAll('.progress-bauble').forEach((bauble) => {
+        bauble.dataset.state = 'waiting';
+    });
+}
+
+/** The winners already drawn, or a first draw if there are none yet. */
 async function loadWinners() {
     if (waiting === null) {
-        const { winners } = await post(kiosk.dataset.drawUrl);
-        waiting = winners.toSorted((first, second) => second.place - first.place);
+        useDraw(await post(kiosk.dataset.drawUrl));
     }
+}
+
+async function newDraw() {
+    useDraw(await post(kiosk.dataset.newDrawUrl, new URLSearchParams({ _method: 'PUT' })));
+    hasWinners = true;
+}
+
+function cancelConfirm() {
+    clearTimeout(confirmTimer);
+    confirmTimer = null;
+    startButton.textContent = hasWinners ? 'Start a new draw' : startLabel;
 }
 
 function addToBoard(winner) {
@@ -60,16 +100,12 @@ function addToBoard(winner) {
     progressFor(winner.place).dataset.state = 'done';
 }
 
-/** Show made-up numbers in the winner's number format, never other guests' real ones. */
-function randomNumber() {
-    const digit = () => Math.floor(Math.random() * 10);
+/** Shuffle through bill numbers in the draw, then stop on the winner's. */
+async function roll(winner) {
+    for (let step = 1; step <= ROLL_STEPS; step++) {
+        const bill = step === ROLL_STEPS ? winner.bill_number : shuffleBills[Math.floor(Math.random() * shuffleBills.length)];
 
-    return `+947${digit()} ••• ••${digit()}${digit()}`;
-}
-
-async function roll() {
-    for (let step = 0; step < ROLL_STEPS; step++) {
-        numberLabel.textContent = randomNumber();
+        billLabel.textContent = `Bill ${bill}`;
         sounds.tick();
         await wait(isStill ? 0 : FIRST_STEP_MS + (LAST_STEP_MS - FIRST_STEP_MS) * (step / ROLL_STEPS) ** 3);
     }
@@ -77,7 +113,18 @@ async function roll() {
 
 async function start() {
     sounds.start();
-    await loadWinners();
+
+    if (!isNewDraw) {
+        await loadWinners();
+    } else if (hasWinners && confirmTimer === null) {
+        // Replacing winners cannot be undone, so it takes a second tap.
+        startButton.textContent = 'Tap again to replace the current winners';
+        confirmTimer = setTimeout(cancelConfirm, CONFIRM_MS);
+        return;
+    } else {
+        await newDraw();
+        cancelConfirm();
+    }
 
     if (waiting.length === 0 && !kiosk.querySelector('.winner-row[data-revealed]')) {
         throw Object.assign(new Error('No entries'), { status: 'empty' });
@@ -98,7 +145,6 @@ async function revealNext() {
     const winner = waiting[0];
 
     if (!winner) {
-        startButton.textContent = 'Show all winners';
         show('board');
         return;
     }
@@ -109,7 +155,7 @@ async function revealNext() {
     placeLabel.textContent = `${row.dataset.label} place`;
     prizeLabel.textContent = row.dataset.prize;
     nameLabel.textContent = 'Who will it be?';
-    billLabel.hidden = true;
+    numberLabel.hidden = true;
     ticket.dataset.state = 'rolling';
     progressFor(winner.place).dataset.state = 'current';
     // Invisible rather than hidden, so the places below the name do not jump.
@@ -121,13 +167,12 @@ async function revealNext() {
     void heroBauble.offsetWidth;
     heroBauble.classList.add('bauble-enter');
 
-    await roll();
+    await roll(winner);
 
     waiting.shift();
     nameLabel.textContent = winner.name;
     numberLabel.textContent = winner.whatsapp;
-    billLabel.textContent = `Bill ${winner.bill_number}`;
-    billLabel.hidden = false;
+    numberLabel.hidden = false;
     ticket.dataset.state = 'won';
     addToBoard(winner);
     sounds.win();
@@ -165,6 +210,10 @@ function messageFor(error) {
         return 'There are no entries to draw from.';
     }
 
+    if (error.status === 409) {
+        return 'Staff have started contacting the winners, so the draw is locked. Reload this page to reveal them.';
+    }
+
     if (error.status === 401 || error.status === 419) {
         return 'You have been signed out. Reload this page and sign in again.';
     }
@@ -175,7 +224,10 @@ function messageFor(error) {
 startButton.addEventListener('click', () => run(start));
 allButton?.addEventListener('click', () => run(showAll));
 nextButton.addEventListener('click', () => run(revealNext));
-kiosk.querySelector('[data-go="start"]').addEventListener('click', () => show('start'));
+kiosk.querySelector('[data-go="start"]').addEventListener('click', () => {
+    cancelConfirm();
+    show('start');
+});
 document.addEventListener('contextmenu', (event) => event.preventDefault());
 
 createFullscreenButton(document.getElementById('fullscreen'));

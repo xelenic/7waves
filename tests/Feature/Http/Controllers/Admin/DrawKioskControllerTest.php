@@ -28,12 +28,23 @@ it('labels the kiosk draw as a rehearsal while entries are open', function () {
         ->assertSee('Rehearsal with sample names. Nothing is saved.');
 });
 
-it('offers to show every winner at once after the draw', function () {
+it('offers a new draw that replaces the current winners', function () {
     $this->travelTo('2026-12-25 08:00:00');
     Winner::factory()->create(['place' => 1]);
 
     $this->actingAs(User::factory()->create())
         ->get('/admin/draw/kiosk')
         ->assertOk()
-        ->assertSeeInOrder(['Reveal the winners', 'Show all winners']);
+        ->assertSeeInOrder(['A new draw replaces the current winners.', 'Start a new draw', 'Show current winners']);
+});
+
+it('only reveals the winners once staff have started contacting them', function () {
+    $this->travelTo('2026-12-25 08:00:00');
+    Winner::factory()->create(['place' => 1, 'bill_verified_at' => now()]);
+
+    $this->actingAs(User::factory()->create())
+        ->get('/admin/draw/kiosk')
+        ->assertOk()
+        ->assertSeeInOrder(['Staff have started contacting these winners, so the draw is locked.', 'Reveal the winners', 'Show all winners'])
+        ->assertDontSee('Start a new draw');
 });

@@ -47,6 +47,21 @@ class Winner extends Model
         $query->whereNull('disqualified_at');
     }
 
+    /**
+     * Winners staff have started to work with: messaged, checked off or replaced.
+     *
+     * @param  Builder<Winner>  $query
+     */
+    #[Scope]
+    protected function handledByStaff(Builder $query): void
+    {
+        $query->where(fn (Builder $query) => $query
+            ->whereNotNull('notified_at')
+            ->orWhereNotNull('bill_verified_at')
+            ->orWhereNotNull('follow_verified_at')
+            ->orWhereNotNull('disqualified_at'));
+    }
+
     public function prize(): string
     {
         return config('kiosk.prizes')[$this->place];

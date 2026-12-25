@@ -659,6 +659,12 @@ html.phone {
     overflow-wrap: anywhere;
 }
 
+/* While the draw shuffles, the bill number is the star. */
+.ticket[data-state='rolling'] .bill-tag {
+    font-size: 3.6rem;
+    font-variant-numeric: tabular-nums;
+}
+
 .progress-bauble {
     --bauble: 4.6rem;
     transition: opacity 300ms, filter 300ms;
